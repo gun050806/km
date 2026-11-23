@@ -86,7 +86,7 @@ def series_xml(i, s, col_x, col_y):
     else:
         ln = '<a:ln w="25400" cap="rnd"><a:noFill/><a:round/></a:ln>'
     if s["marker"]:
-        marker = (f'<c:marker><c:symbol val="{s["marker"]}"/><c:size val="7"/><c:spPr>'
+        marker = (f'<c:marker><c:symbol val="{s["marker"]}"/><c:size val="5"/><c:spPr>'
                   f'<a:solidFill><a:schemeClr val="{s["color"]}"/></a:solidFill>'
                   f'<a:ln w="9525"><a:solidFill><a:schemeClr val="{s["color"]}"/></a:solidFill></a:ln>'
                   f'<a:effectLst/></c:spPr></c:marker>')
