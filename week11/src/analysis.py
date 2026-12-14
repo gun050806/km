@@ -36,11 +36,15 @@ for k, (b, d, xs, avg, n, dexp, bth, bexp, er) in DOUBLE.items():
     b, d, D, N = float(b), float(d), float(D_D), int(n)
     m = sum(map(float, xs)) / 6; check(f"이중 {k} 평균", avg, m)
     dv = D * LAM / (2 * float(avg)); check(f"이중 {k} d실험값", dexp, dv)
-    bv = 2 * dv / (N + 1);  # 문서와 같이 반올림하지 않은 d 사용
+    r = d / b
+    half = abs(r * 2 - round(r * 2)) < 1e-9 and round(r * 2) % 2 == 1  # d/b가 반정수배(예: 12.5)
+    # 세부무늬 개수 N: 정수배로 보면 N = 2d/b − 1, 반정수배면 N = 2d/b (반올림하지 않은 d 사용)
+    bv = 2 * dv / N if half else 2 * dv / (N + 1)
     check(f"이중 {k} b실험값", bexp, bv, key=f"{k}_b", fmt="{:.3f}")
     ev = abs(bv - b) / b * 100; check(f"이중 {k} 오차율", er, ev, key=f"{k}_err", fmt="{:.2f}")
-    r = d / b; n_theo = 2 * math.floor(r) + 1 if abs(r - round(r)) > 1e-9 else 2 * round(r) - 1
-    double[k] = dict(b=b, d=d, x=m, x_theo=D * LAM / (2 * d), d_exp=dv, d_err=abs(dv - d) / d * 100,
+    n_theo = 2 * math.floor(r) + 1 if abs(r - round(r)) > 1e-9 else 2 * round(r) - 1
+    double[k] = dict(half=half, m_int=round(r), round_err=abs(r / round(r) - 1) * 100 if not half else 0.0,
+                     edge=(math.sin(math.pi * math.floor(r) / r) / (math.pi * math.floor(r) / r)) ** 2 * 100, b=b, d=d, x=m, x_theo=D * LAM / (2 * d), d_exp=dv, d_err=abs(dv - d) / d * 100,
                      N=N, N_theo=n_theo, ratio=r, b_exp=bv, b_err=ev)
 
 out = dict(lam_nm=632.8, S_D=S_D, D_D=D_D, SINGLE=SINGLE, DOUBLE=DOUBLE, single=single, double=double,
